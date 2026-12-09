@@ -1,0 +1,56 @@
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from apps.masters.models import Faculty, InputType
+
+User = get_user_model()
+
+
+class MastersApiTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_superuser(
+            email="testadmin@ums.local",
+            username="testadmin",
+            full_name="Test Admin",
+            password="Password123!",
+        )
+        self.client.force_authenticate(user=self.user)
+
+    def test_seed_command_populates_input_types(self):
+        call_command("seed_ums_masters")
+        self.assertEqual(InputType.objects.count(), 13)
+
+    def test_faculty_and_bos_crud_cycle(self):
+        res = self.client.post(
+            "/university/api/v1/faculty/create",
+            {"name": "Faculty of Commerce", "code": "FOC", "short_name": "FOC"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_201_CREATED)
+        faculty_id = res.data["id"]
+
+        bos_res = self.client.post(
+            "/university/api/v1/bos/create",
+            {"name": "BOS Accounting", "faculty_id": faculty_id, "bos_chair": "Dr. Shah"},
+            format="json",
+        )
+        self.assertEqual(bos_res.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(bos_res.data["faculty_name"], "Faculty of Commerce")
+
+        list_res = self.client.get("/university/api/v1/bos/view?is_approved=all&limit=10")
+        self.assertEqual(list_res.status_code, status.HTTP_200_OK)
+        self.assertEqual(list_res.data["count"], 1)
+
+        del_res = self.client.delete(f"/university/api/v1/bos/delete/{bos_res.data['id']}")
+        self.assertEqual(del_res.status_code, status.HTTP_200_OK)
+        self.assertTrue(Faculty.objects.filter(pk=faculty_id).exists())
+
+    def test_academic_batch_date_validation(self):
+        res = self.client.post(
+            "/university/api/v1/academic_batch/create",
+            {"name": "Invalid Batch", "start_date": "2026-06-01", "end_date": "2026-05-01"},
+            format="json",
+        )
+        self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
