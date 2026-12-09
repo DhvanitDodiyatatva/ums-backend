@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Q
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
 
@@ -18,21 +18,24 @@ class UserProfileSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class UmsTokenObtainPairSerializer(TokenObtainPairSerializer):
-    """Authenticate with either email or username and return tokens + user profile."""
+class UmsTokenObtainPairSerializer(serializers.Serializer):
+    """Authenticate with email or username (via identifier) and return JWT tokens + profile."""
 
-    identifier = serializers.CharField(write_only=True, required=False)
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields[self.username_field].required = False
+    identifier = serializers.CharField(
+        write_only=True,
+        help_text="Email address or username (e.g., admin@ums.local or superadmin).",
+    )
+    password = serializers.CharField(
+        write_only=True,
+        style={"input_type": "password"},
+    )
 
     def validate(self, attrs):
-        identifier = attrs.get("identifier") or attrs.get(self.username_field)
+        identifier = attrs.get("identifier") or self.initial_data.get("email")
         password = attrs.get("password")
 
         if not identifier or not password:
-            raise AuthenticationFailed("Email/username and password are required.")
+            raise AuthenticationFailed("Identifier and password are required.")
 
         user = User.objects.filter(Q(email__iexact=identifier) | Q(username__iexact=identifier)).first()
         if user is None or not user.check_password(password):
@@ -40,7 +43,7 @@ class UmsTokenObtainPairSerializer(TokenObtainPairSerializer):
         if not user.is_active:
             raise AuthenticationFailed("User account is inactive.")
 
-        refresh = self.get_token(user)
+        refresh = RefreshToken.for_user(user)
         return {
             "access": str(refresh.access_token),
             "refresh": str(refresh),

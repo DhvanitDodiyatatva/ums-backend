@@ -1,19 +1,26 @@
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.accounts.serializers import UmsTokenObtainPairSerializer, UserProfileSerializer
 
 
-class LoginView(TokenObtainPairView):
+class LoginView(APIView):
     """Obtain access & refresh JWT tokens for Super Admin."""
 
     permission_classes = [AllowAny]
     authentication_classes = []
     serializer_class = UmsTokenObtainPairSerializer
+
+    @extend_schema(request=UmsTokenObtainPairSerializer)
+    def post(self, request):
+        serializer = UmsTokenObtainPairSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(serializer.validated_data, status=status.HTTP_200_OK)
 
 
 class RefreshView(TokenRefreshView):
