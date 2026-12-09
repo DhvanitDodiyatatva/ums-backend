@@ -54,3 +54,13 @@ class MastersApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_ordering_filter_on_masters(self):
+        call_command("seed_ums_masters")
+        asc_res = self.client.get("/university/api/v1/academic_batch/view?is_approved=all&ordering=name&limit=10")
+        desc_res = self.client.get("/university/api/v1/academic_batch/view?is_approved=all&ordering=-name&limit=10")
+        self.assertEqual(asc_res.status_code, status.HTTP_200_OK)
+        asc_names = [r["name"] for r in asc_res.data["results"]]
+        desc_names = [r["name"] for r in desc_res.data["results"]]
+        self.assertEqual(asc_names, sorted(asc_names))
+        self.assertEqual(desc_names, sorted(desc_names, reverse=True))
