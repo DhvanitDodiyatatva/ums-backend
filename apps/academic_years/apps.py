@@ -1,0 +1,8 @@
+from django.apps import AppConfig
+
+
+class AcademicYearsConfig(AppConfig):
+    """Configuration for Module 1: Academic Year."""
+
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "apps.academic_years"
