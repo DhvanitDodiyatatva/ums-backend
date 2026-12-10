@@ -1,15 +1,16 @@
 from rest_framework import serializers
 
 from apps.academic_years.models import AcademicYear
+from apps.core.serializers import UmsModelSerializer
 
 
-class AcademicYearSerializer(serializers.ModelSerializer):
+class AcademicYearSerializer(UmsModelSerializer):
     """Serializer for Academic Year matching live UMS API contract."""
 
     class Meta:
         model = AcademicYear
-        fields = ("id", "name", "start_date", "end_date", "created_at", "updated_at")
-        read_only_fields = ("id", "created_at", "updated_at")
+        fields = ("id", "encrypted_id", "name", "start_date", "end_date", "created_at", "updated_at")
+        read_only_fields = ("id", "encrypted_id", "created_at", "updated_at")
 
     def validate(self, attrs):
         start_date = attrs.get("start_date", getattr(self.instance, "start_date", None))

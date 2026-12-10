@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.core.serializers import UmsModelSerializer
 from apps.masters.models import (
     AcademicBatch,
     BoardOfStudies,
@@ -19,11 +20,20 @@ def _assert_unique_ci(model_cls, field_name: str, value: str, instance=None, lab
         raise serializers.ValidationError({field_name: f"{label or field_name} '{value}' already exists."})
 
 
-class AcademicBatchSerializer(serializers.ModelSerializer):
+class AcademicBatchSerializer(UmsModelSerializer):
     class Meta:
         model = AcademicBatch
-        fields = ("id", "name", "start_date", "end_date", "is_approved", "created_at", "updated_at")
-        read_only_fields = ("id", "created_at", "updated_at")
+        fields = (
+            "id",
+            "encrypted_id",
+            "name",
+            "start_date",
+            "end_date",
+            "is_approved",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "encrypted_id", "created_at", "updated_at")
 
     def validate(self, attrs):
         start = attrs.get("start_date", getattr(self.instance, "start_date", None))
@@ -37,11 +47,12 @@ class AcademicBatchSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class FacultySerializer(serializers.ModelSerializer):
+class FacultySerializer(UmsModelSerializer):
     class Meta:
         model = Faculty
         fields = (
             "id",
+            "encrypted_id",
             "name",
             "code",
             "short_name",
@@ -51,7 +62,7 @@ class FacultySerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "created_at", "updated_at")
+        read_only_fields = ("id", "encrypted_id", "created_at", "updated_at")
 
     def validate(self, attrs):
         if "name" in attrs:
@@ -61,7 +72,7 @@ class FacultySerializer(serializers.ModelSerializer):
         return attrs
 
 
-class BoardOfStudiesSerializer(serializers.ModelSerializer):
+class BoardOfStudiesSerializer(UmsModelSerializer):
     faculty_id = serializers.PrimaryKeyRelatedField(
         source="faculty",
         queryset=Faculty.objects.all(),
@@ -72,6 +83,7 @@ class BoardOfStudiesSerializer(serializers.ModelSerializer):
         model = BoardOfStudies
         fields = (
             "id",
+            "encrypted_id",
             "name",
             "faculty_id",
             "faculty_name",
@@ -82,7 +94,7 @@ class BoardOfStudiesSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "faculty_name", "created_at", "updated_at")
+        read_only_fields = ("id", "encrypted_id", "faculty_name", "created_at", "updated_at")
 
     def validate(self, attrs):
         if "name" in attrs:
@@ -90,7 +102,7 @@ class BoardOfStudiesSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class DepartmentSerializer(serializers.ModelSerializer):
+class DepartmentSerializer(UmsModelSerializer):
     faculty_id = serializers.PrimaryKeyRelatedField(
         source="faculty",
         queryset=Faculty.objects.all(),
@@ -103,6 +115,7 @@ class DepartmentSerializer(serializers.ModelSerializer):
         model = Department
         fields = (
             "id",
+            "encrypted_id",
             "name",
             "code",
             "faculty_id",
@@ -113,7 +126,7 @@ class DepartmentSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "faculty_name", "created_at", "updated_at")
+        read_only_fields = ("id", "encrypted_id", "faculty_name", "created_at", "updated_at")
 
     def validate(self, attrs):
         if "name" in attrs:
@@ -121,11 +134,11 @@ class DepartmentSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class EligibilityHeadSerializer(serializers.ModelSerializer):
+class EligibilityHeadSerializer(UmsModelSerializer):
     class Meta:
         model = EligibilityHead
-        fields = ("id", "name", "is_approved", "approval_date", "created_at", "updated_at")
-        read_only_fields = ("id", "approval_date", "created_at", "updated_at")
+        fields = ("id", "encrypted_id", "name", "is_approved", "approval_date", "created_at", "updated_at")
+        read_only_fields = ("id", "encrypted_id", "approval_date", "created_at", "updated_at")
 
     def validate(self, attrs):
         if "name" in attrs:
@@ -133,11 +146,11 @@ class EligibilityHeadSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class IntakeQuotaSerializer(serializers.ModelSerializer):
+class IntakeQuotaSerializer(UmsModelSerializer):
     class Meta:
         model = IntakeQuota
-        fields = ("id", "name", "code", "percentage", "is_approved", "created_at", "updated_at")
-        read_only_fields = ("id", "created_at", "updated_at")
+        fields = ("id", "encrypted_id", "name", "code", "percentage", "is_approved", "created_at", "updated_at")
+        read_only_fields = ("id", "encrypted_id", "created_at", "updated_at")
 
     def validate(self, attrs):
         if "name" in attrs:
@@ -148,11 +161,12 @@ class IntakeQuotaSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class InputTypeSerializer(serializers.ModelSerializer):
+class InputTypeSerializer(UmsModelSerializer):
     class Meta:
         model = InputType
         fields = (
             "id",
+            "encrypted_id",
             "name",
             "short_code",
             "is_multiple_selection",
@@ -161,7 +175,7 @@ class InputTypeSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "created_at", "updated_at")
+        read_only_fields = ("id", "encrypted_id", "created_at", "updated_at")
 
     def validate(self, attrs):
         if "name" in attrs:

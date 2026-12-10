@@ -22,7 +22,7 @@ class MastersApiTests(APITestCase):
         call_command("seed_ums_masters")
         self.assertEqual(InputType.objects.count(), 13)
 
-    def test_faculty_and_bos_crud_cycle(self):
+    def test_faculty_and_bos_crud_cycle_with_encrypted_ids(self):
         res = self.client.post(
             "/university/api/v1/faculty/create",
             {"name": "Faculty of Commerce", "code": "FOC", "short_name": "FOC"},
@@ -30,6 +30,16 @@ class MastersApiTests(APITestCase):
         )
         self.assertEqual(res.status_code, status.HTTP_201_CREATED)
         faculty_id = res.data["id"]
+        faculty_enc_id = res.data["encrypted_id"]
+        self.assertTrue(faculty_enc_id)
+
+        # Raw numeric ID in detail URL must be rejected
+        raw_res = self.client.get(f"/university/api/v1/faculty/view/{faculty_id}")
+        self.assertEqual(raw_res.status_code, status.HTTP_404_NOT_FOUND)
+
+        # Encrypted ID in detail URL succeeds
+        enc_res = self.client.get(f"/university/api/v1/faculty/view/{faculty_enc_id}")
+        self.assertEqual(enc_res.status_code, status.HTTP_200_OK)
 
         bos_res = self.client.post(
             "/university/api/v1/bos/create",
@@ -39,11 +49,15 @@ class MastersApiTests(APITestCase):
         self.assertEqual(bos_res.status_code, status.HTTP_201_CREATED)
         self.assertEqual(bos_res.data["faculty_name"], "Faculty of Commerce")
 
+        # Cross-model encrypted ID must be rejected
+        cross_res = self.client.get(f"/university/api/v1/bos/view/{faculty_enc_id}")
+        self.assertEqual(cross_res.status_code, status.HTTP_404_NOT_FOUND)
+
         list_res = self.client.get("/university/api/v1/bos/view?is_approved=all&limit=10")
         self.assertEqual(list_res.status_code, status.HTTP_200_OK)
         self.assertEqual(list_res.data["count"], 1)
 
-        del_res = self.client.delete(f"/university/api/v1/bos/delete/{bos_res.data['id']}")
+        del_res = self.client.delete(f"/university/api/v1/bos/delete/{bos_res.data['encrypted_id']}")
         self.assertEqual(del_res.status_code, status.HTTP_200_OK)
         self.assertTrue(Faculty.objects.filter(pk=faculty_id).exists())
 
