@@ -14,6 +14,7 @@ urlpatterns = [
     path("api/v1/auth/", include("apps.accounts.urls")),
     path("", include("apps.masters.urls")),
     path("", include("apps.academic_years.urls")),
+    path("", include("apps.qualifying_heads.urls")),
 ]
 
 if settings.DEBUG:
