@@ -34,6 +34,7 @@ LOCAL_APPS = [
     "apps.academic_years",
     "apps.qualifying_heads",
     "apps.courses",
+    "apps.programs",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

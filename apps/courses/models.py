@@ -228,7 +228,14 @@ class CourseOffering(TimeStampedSoftDeleteModel):
         on_delete=models.CASCADE,
         related_name="offerings",
     )
-    # Program FK will be added in Phase 6 migration; nullable metadata fields support early offerings
+    # Program FK links offerings to Program master
+    program = models.ForeignKey(
+        "programs.Program",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="course_offerings",
+    )
     program_name = models.CharField(max_length=255, blank=True, default="")
     program_code = models.CharField(max_length=100, blank=True, default="")
     program_level_name = models.CharField(max_length=150, blank=True, default="")

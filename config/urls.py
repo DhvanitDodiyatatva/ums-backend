@@ -16,6 +16,7 @@ urlpatterns = [
     path("", include("apps.academic_years.urls")),
     path("", include("apps.qualifying_heads.urls")),
     path("", include("apps.courses.urls")),
+    path("", include("apps.programs.urls")),
 ]
 
 if settings.DEBUG:

@@ -417,7 +417,7 @@ class CourseOfferingsView(APIView):
     def get(self, request, course_pk: str):
         course = _resolve_course(course_pk)
         qs = CourseOffering.objects.select_related(
-            "academic_batch", "course_group_policy"
+            "academic_batch", "course_group_policy", "program", "program__program_level"
         ).filter(course=course)
 
         search = (request.query_params.get("search") or "").strip()
@@ -425,6 +425,8 @@ class CourseOfferingsView(APIView):
             qs = qs.filter(
                 Q(program_name__icontains=search)
                 | Q(program_code__icontains=search)
+                | Q(program__name__icontains=search)
+                | Q(program__code__icontains=search)
                 | Q(term_name__icontains=search)
                 | Q(academic_batch__name__icontains=search)
             )

@@ -294,6 +294,10 @@ class CourseOutcomeSerializer(UmsModelSerializer):
 
 class CourseOfferingSerializer(UmsModelSerializer):
     academic_batch_name = serializers.CharField(source="academic_batch.name", read_only=True)
+    program_id = serializers.IntegerField(source="program.id", read_only=True, allow_null=True)
+    program_name = serializers.SerializerMethodField()
+    program_code = serializers.SerializerMethodField()
+    program_level_name = serializers.SerializerMethodField()
     course_group_policy_name = serializers.CharField(
         source="course_group_policy.name",
         read_only=True,
@@ -307,6 +311,7 @@ class CourseOfferingSerializer(UmsModelSerializer):
             "encrypted_id",
             "academic_batch_id",
             "academic_batch_name",
+            "program_id",
             "program_name",
             "program_code",
             "program_level_name",
@@ -321,3 +326,14 @@ class CourseOfferingSerializer(UmsModelSerializer):
             "created_at",
         )
         read_only_fields = fields
+
+    def get_program_name(self, obj) -> str:
+        return obj.program.name if obj.program else obj.program_name
+
+    def get_program_code(self, obj) -> str:
+        return obj.program.code if obj.program else obj.program_code
+
+    def get_program_level_name(self, obj) -> str:
+        if obj.program and obj.program.program_level:
+            return obj.program.program_level.name
+        return obj.program_level_name
