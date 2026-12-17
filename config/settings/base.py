@@ -35,6 +35,7 @@ LOCAL_APPS = [
     "apps.qualifying_heads",
     "apps.courses",
     "apps.programs",
+    "apps.batch_carry_forward",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS

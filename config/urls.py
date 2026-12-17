@@ -17,6 +17,7 @@ urlpatterns = [
     path("", include("apps.qualifying_heads.urls")),
     path("", include("apps.courses.urls")),
     path("", include("apps.programs.urls")),
+    path("", include("apps.batch_carry_forward.urls")),
 ]
 
 if settings.DEBUG:
